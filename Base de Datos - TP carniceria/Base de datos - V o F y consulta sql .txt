@@ -1,0 +1,98 @@
+﻿1. Verdadero y Falso
+a. where no cumple la función de unir  de tablas como join (F)
+b. V
+c. las puedo utilizar con cualquier comando (F)
+d. V
+
+
+2. a. la diferencia es que ambos filtran distintos registros, en este caso having filtra lo de group by y where filtra lo de la tabla
+
+
+
+
+
+
+SQL:
+create database carniceria;
+use carniceria;
+
+
+create table carnicero (
+    idcarnicero int primary key,
+    nombre varchar(50),
+    apellido varchar(50),
+    dni varchar(20)
+);
+
+
+create table cliente (
+    idcliente int primary key,
+    nombre varchar(50),
+    telefono varchar(20),
+    mediodepago varchar(30)
+);
+
+
+create table pedido (
+    idpedido int primary key,
+    cortedecarne varchar(50),
+    precio decimal(10,2),
+    idcarnicero int,
+    idcliente int,
+    foreign key (idcarnicero) references carnicero(idcarnicero),
+    foreign key (idcliente) references cliente(idcliente)
+);
+
+
+insert into carnicero (idcarnicero, nombre, apellido, dni) values
+(1, 'juan', 'perez', '30111222'),
+(2, 'carlos', 'gomez', '31222333'),
+(3, 'martin', 'lopez', '32333444');
+
+
+insert into cliente (idcliente, nombre, telefono, mediodepago) values
+(1, 'ana', '1123456789', 'efectivo'),
+(2, 'pedro', '1134567890', 'tarjeta'),
+(3, 'lucia', '1145678901', 'transferencia');
+
+
+insert into pedido (idpedido, cortedecarne, precio, idcarnicero, idcliente) values
+(1, 'asado', 15000, 1, 1),
+(2, 'vacio', 12000, 2, 2),
+(3, 'asado', 18000, 1, 1);
+
+
+select cortedecarne, count(*) as cantidad_ventas
+from pedido
+group by cortedecarne
+order by cantidad_ventas desc
+limit 1;
+
+
+select c.nombre, count(p.idpedido) as cantidad_compras
+from cliente c
+inner join pedido p on c.idcliente = p.idcliente
+group by c.idcliente, c.nombre
+order by cantidad_compras desc
+limit 1;
+
+
+select ca.nombre, ca.apellido, count(distinct p.idcliente) as cantidad_clientes
+from carnicero ca
+inner join pedido p on ca.idcarnicero = p.idcarnicero
+group by ca.idcarnicero, ca.nombre, ca.apellido
+order by cantidad_clientes desc
+limit 1;
+
+
+select c.nombre as cliente, p.cortedecarne as contenido_del_pedido, ca.nombre as carnicero, ca.apellido, p.precio
+from pedido p
+inner join cliente c on p.idcliente = c.idcliente
+inner join carnicero ca on p.idcarnicero = ca.idcarnicero
+order by p.precio desc
+limit 1;
+
+
+select cortedecarne, count(*) as cantidad_ventas
+from pedido
+group by cortedecarne;
